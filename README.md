@@ -22,9 +22,7 @@ Independent of ColourCraft Kids.
 - Network: Solana Devnet only
 - Monetary value: none
 
-Supply lock transaction:
-
-2Lqi8UwQewvubHdts2MTuBHpXJt4zWMVGimUy2GjV9kmHc2vTPD5ekyesSRHoGNUFMa2kke5YdrNWcot7PmRC5Q5
+[Mint authority revocation transaction](https://explorer.solana.com/tx/2Lqi8UwQewvubHdts2MTuBHpXJt4zWMVGimUy2GjV9kmHc2vTPD5ekyesSRHoGNUFMa2kke5YdrNWcot7PmRC5Q5?cluster=devnet)
 
 Additional minting is permanently disabled.
 Token burning may reduce the existing supply.
