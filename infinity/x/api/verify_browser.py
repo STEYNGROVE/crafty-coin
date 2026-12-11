@@ -47,6 +47,9 @@ with tempfile.TemporaryDirectory() as scratch:
             for module, count in (("academies", 22), ("superheroes", 12), ("worlds", 12)):
                 page.select_option("#offline-module", module)
                 expect(page.locator("#offline-activities article")).to_have_count(count)
+        page.select_option("#offline-pathway", "DISCOVER")
+        page.select_option("#offline-module", "academies")
+        expect(page.get_by_text("Look at a spoon, a sock and a cup.", exact=False)).to_be_visible()
         print("PASS: static install, disconnected reload, all 138 activities across 9 pathway/module combinations")
 
     def connected(context, url):
@@ -54,6 +57,7 @@ with tempfile.TemporaryDirectory() as scratch:
         page.goto(url)
         expect(page.locator("#progress")).to_have_text("0 of 46 activities recorded")
         expect(page.locator("#activities article")).to_have_count(22)
+        expect(page.get_by_text("Look at a spoon, a sock and a cup.", exact=False)).to_be_visible()
         expect(page.locator("#crafty-master")).to_be_visible()
         assert page.locator("#crafty-master").evaluate("(img) => img.complete && img.naturalWidth > 0")
         page.get_by_role("button", name="Record activity tried").first.click()

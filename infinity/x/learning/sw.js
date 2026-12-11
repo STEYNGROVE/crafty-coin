@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE="crafty-learning-v6";
+const CACHE="crafty-learning-v7";
 
 const FILES=[
  "./voice/af-stop.mp3",
