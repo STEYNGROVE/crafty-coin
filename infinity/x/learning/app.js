@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 let data,token,state;
 let moduleName="academies";
 let busy=false;
+let refreshVersion=0;
 
 function pathway(){
  return $("pathway").value;
@@ -42,9 +43,17 @@ async function api(path,body){
 }
 
 async function refresh(){
- state=await api(
-  "progress?pathway="+encodeURIComponent(pathway())
+ const version=++refreshVersion;
+ const selected=pathway();
+ state=undefined;
+ render();
+
+ const progress=await api(
+  "progress?pathway="+encodeURIComponent(selected)
  );
+ if(version!==refreshVersion)return;
+
+ state=progress;
  render();
 }
 
@@ -67,7 +76,8 @@ async function perform(action){
 
 function renderWorld(){
 
- $("virtual-panel").hidden=moduleName!=="worlds";
+ $("virtual-panel").hidden=!state||moduleName!=="worlds";
+ if(!state)return;
 
  const resources=$("virtual-resources");
  resources.replaceChildren();
@@ -102,6 +112,7 @@ function renderWorld(){
 
 function render(){
 
+ if(!data)return;
  const t=messages();
 
  document.documentElement.lang=$("language").value;
@@ -113,15 +124,16 @@ function render(){
  }
 
  $("progress").textContent=
-  state.count+" of 46 activities recorded";
+  state?state.count+" of "+state.available+" activities recorded":"";
 
- $("meter").max=46;
- $("meter").value=state.count;
+ $("meter").max=state?.available||46;
+ $("meter").value=state?.count||0;
+ $("reset").disabled=!state;
 
- const completed=new Set(state.completed);
+ const completed=new Set(state?.completed);
 
  const levels=new Map(
-  state.heroes.map(
+  (state?.heroes||[]).map(
    hero=>[hero.challenge,hero.difficulty]
   )
  );
@@ -172,11 +184,11 @@ function render(){
    "Record activity tried"
   );
 
-  button.disabled=finished;
+  button.disabled=finished||!state;
 
   button.onclick=()=>perform(()=>api(
    "complete",{
-    pathway:pathway(),
+    pathway:item.level,
     mission:item.id,
     difficulty:hero?level+1:1
    }
@@ -194,6 +206,11 @@ function render(){
 }
 
 async function start(){
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{
+   console.warn("Offline installation unavailable");
+  });
+ }
 
  const response=await fetch("data.json");
 
@@ -207,7 +224,11 @@ async function start(){
 
  if(!session.ok)throw Error("Session unavailable");
 
- token=(await session.json()).token;
+ const details=await session.json();
+ if(details.mode!=="LOCAL_SYNTHETIC"||typeof details.token!=="string"){
+  throw Error("Session unavailable");
+ }
+ token=details.token;
 
  $("pathway").onchange=()=>{
   refresh().catch(()=>{
@@ -235,18 +256,10 @@ async function start(){
  };
 
 
- if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js")
-   .catch(()=>{
-    $("status").textContent=
-     "Offline installation unavailable.";
-   });
- }
-
  await refresh();
 }
 
 start().catch(()=>{
  $("status").textContent=
-  "Start the Crafty local backend and reload.";
+  "Progress recording is unavailable. Open read-only learning to continue.";
 });

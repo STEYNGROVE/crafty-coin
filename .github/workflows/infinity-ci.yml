@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/infinity-prelaunch
+      - feature/infinity-x
+      - 'crafty/**'
   pull_request:
   workflow_dispatch:
 

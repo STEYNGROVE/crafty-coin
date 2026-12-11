@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/infinity-prelaunch
+      - feature/infinity-x
+      - 'crafty/**'
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +15,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -34,3 +36,12 @@ jobs:
         run: |
           python infinity/security/audit.py
           python infinity/security/verify_manifest.py infinity
+          git diff --exit-code -- infinity/security/manifest.json infinity/reports/full-regression.json infinity/reports/security.json
+
+      - name: Install Chromium test runner
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+
+      - name: Verify connected and offline learning
+        run: python infinity/x/api/verify_browser.py

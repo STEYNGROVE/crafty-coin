@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE="crafty-learning-v5";
+const CACHE="crafty-learning-v6";
 
 const FILES=[
  "./voice/af-stop.mp3",
@@ -78,16 +78,21 @@ self.addEventListener("fetch",event=>{
  if(request.method!=="GET")return;
 
  if(url.origin!==self.location.origin)return;
+ if(!url.href.startsWith(self.registration.scope))return;
 
  // Never cache private API responses.
  if(url.pathname.startsWith("/api/"))return;
 
  if(request.mode==="navigate"){
+  const page=new URL(url.pathname,url.origin).href;
+  const home=self.registration.scope;
+  if(![home,home+"index.html",home+"offline.html"].includes(page))return;
 
   event.respondWith(
-   fetch(request).catch(()=>
-    caches.match("./offline.html")
-   )
+   fetch(request).catch(async ()=>{
+    const cache=await caches.open(CACHE);
+    return (await cache.match("./offline.html"))||Response.error();
+   })
   );
 
   return;
@@ -96,7 +101,8 @@ self.addEventListener("fetch",event=>{
  if(!ALLOWED.has(url.href))return;
 
  event.respondWith(
-  caches.match(request)
+  caches.open(CACHE)
+   .then(cache=>cache.match(request))
    .then(cached=>cached||fetch(request))
  );
 });
